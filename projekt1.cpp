@@ -5,7 +5,8 @@
 #include <cmath>
 using namespace std;
 //wyswietla populacje w pierwszym dniu
-const int MAX_DAYS = 100;
+const int GROUPS = 3;
+const int MAX_HISTORY_RECORDS = 100;
 void showPopulation(int day, int susceptible, int infected, int recovered, int total) {
 	cout << "Day: " << day << endl;
 	cout << "Susceptible: " << susceptible << endl;
@@ -54,15 +55,21 @@ int main() {
 	int infected = 10;
 	int recovered = 10;
 	int day = 0;
+	int historyCount = 0;
 	double infectionRate = 0.20;
 	double recoveryRate = 0.10;
 	int choice;
-	int population_History[MAX_DAYS + 1][3] = {};  //[dzien][3]
+	int population_History[MAX_HISTORY_RECORDS + 1][GROUPS] = {};  //[dzien][3]
 	population_History[0][0] = 80;
 	population_History[0][1] = 10;
 	population_History[0][2] = 10;
-	int dailyNewInfections[MAX_DAYS] = {};
-	int dailyNewRecoveries[MAX_DAYS] = {};
+	int dailyNewInfections[MAX_HISTORY_RECORDS] = {};
+	int dailyNewRecoveries[MAX_HISTORY_RECORDS] = {};
+	int populationBeforeHistory[MAX_HISTORY_RECORDS][GROUPS] = {};
+	int historyDay[MAX_HISTORY_RECORDS] = {};
+	double infectionRateHistory[MAX_HISTORY_RECORDS] = {};
+	double recoveryRateHistory[MAX_HISTORY_RECORDS] = {};
+
 
 	do {
 		int total = susceptible + infected + recovered;
@@ -72,7 +79,10 @@ int main() {
 		cout << "1. Simulate next day" << endl;
 		cout << "2. Change model parameters" << endl;
 		cout << "3. Show simulation history." << endl;
-		cout << "4. Exit" << endl;
+		cout << "4. Delete a history record." << endl;
+		cout << "5. Modify a history record." << endl;
+		cout << "6. Randomly simulate days." << endl;
+		cout << "-1. Exit. " << endl;
 		cout << "Your choice: " << endl;
 		cin >> choice;
 		cout << endl;
@@ -84,24 +94,29 @@ int main() {
 			int newInfections;
 			int newRecoveries;
 			cout << "Simulating next day.." << endl;
-			if (day < MAX_DAYS) {
-				simulateDay(day, susceptible, infected, recovered, total, infectionRate, recoveryRate, newInfections, newRecoveries);
+			if (historyCount < MAX_HISTORY_RECORDS) {
+				populationBeforeHistory[historyCount][0] = susceptible;
+				populationBeforeHistory[historyCount][1] = infected;
+				populationBeforeHistory[historyCount][2] = recovered;
 			}
-			else {
-				cout << "Maximum day reached." << endl;
-				break;
-			}
+			simulateDay(day, susceptible, infected, recovered, total, infectionRate, recoveryRate, newInfections, newRecoveries);
 			if (!checkPopulation(susceptible, infected, recovered)) {
 				break;
 			}
-			if (day >= 0 && day <= MAX_DAYS) {
-				population_History[day][0] = susceptible;
-				population_History[day][1] = infected;
-				population_History[day][2] = recovered;
+			if ( historyCount < MAX_HISTORY_RECORDS) {
+				population_History[historyCount + 1][0] = susceptible;
+				population_History[historyCount + 1][1] = infected;
+				population_History[historyCount + 1][2] = recovered;
+				dailyNewInfections[historyCount] = newInfections;
+				dailyNewRecoveries[historyCount] = newRecoveries;
+				historyDay[historyCount] = day;
+				infectionRateHistory[historyCount] = infectionRate;
+				recoveryRateHistory[historyCount] = recoveryRate;
+				historyCount++;
 			}
-			if (day - 1 >= 0 && day - 1 < MAX_DAYS) {
-				dailyNewInfections[day - 1] = newInfections;
-				dailyNewRecoveries[day - 1] = newRecoveries;
+			else {
+				cout << "WARNING! The day was simulated, but it was NOT added to history." << endl;
+				cout << "The history is full. Delete a record to make a room." << endl;
 			}
 			break;
 		}
@@ -109,27 +124,66 @@ int main() {
 		case 2:
 			changeParameters(infectionRate, recoveryRate);
 			break;
-		case 3:
-			cout << "Population history" << endl;
-			for (int i = 0; i <= day; i++) {
-				cout << "Day: " << i << endl;
-				cout << "Susceptible: " << population_History[i][0] << "\t";
-				cout << "Infected: " << population_History[i][1] << "\t";
-				cout << "Recovered: " << population_History[i][2] << "\t";
-				if (i == 0) {
-					cout << "- \t\t\t -";
-					cout << endl;
+		case 3:{
+			int choice2;
+			cout << "=== History filter ===" << endl;
+			cout << "1. Days with new infections." << endl;
+			cout << "2. Days with recoveries." << endl;
+			cout << "3. Days withoun any changes." << endl;
+			cout << "4. Show all history." << endl;
+			cout << "Your choice:" << endl;
+			cin >> choice2;
+	
+			bool found = false;   //sprawdza czy znaleziono pasujacy do filtra dzien
+			cout << "No.\tDay\tS\tI\tR\tNew infections\tRecoveries\tInf. rate\tRec. rate" << endl;
+			if (choice2 == 4) {
+				cout << "-\t0\t"
+					<< population_History[0][0] << "\t"
+					<< population_History[0][1] << "\t"
+					<< population_History[0][2] << "\t-\t-\t-\t-" << endl;
+				found = true;
+			}
+			for (int i = 0; i <= historyCount; i++) {
+				bool show = false;   //zalozenie ze na poczatku jest falsz
+				if (choice2 == 1 && i > 0) {
+					if (dailyNewInfections[i - 1] > 0) {
+						show = true;
+					}
 				}
-				else {
-					cout << "Daily infections: " << dailyNewInfections[i - 1] << "\t";
-					cout << "Daily recoveries: " << dailyNewRecoveries[i - 1] << "\t";
-					cout << endl;
+				else if (choice2 == 2) {
+					if (dailyNewRecoveries[i] > 0) {
+						show = true;
+					}
 				}
-			} cout << endl;
-			break;
+				else if (choice2 == 3) {
+					if (dailyNewInfections[i] == 0 && dailyNewRecoveries[i] == 0){
+						show = true;
+					}
+				}
+				else if (choice2 == 4) {
+					show = true;
+				}
+				if (show) {
+					found = true;
+					cout << i + 1 << "\t"
+						<< historyDay[i] << "\t"
+						<< population_History[historyDay[i]][0] << "\t"
+						<< population_History[historyDay[i]][1] << "\t"
+						<< population_History[historyDay[i]][2] << "\t"
+						<< dailyNewInfections[i] << "\t\t"
+						<< dailyNewRecoveries[i] << "\t\t"
+						<< infectionRateHistory[i] << "\t\t"
+						<< recoveryRateHistory[i] << "\t\t" << endl;
+				}
+			}
+			if (!found) {
+			cout << "No data for the selected filter" << endl;
+			} break;
+		}
+					
 
 
-		case 4:
+		case -1:
 			cout << "Exiting epidemic simulator.." << endl;
 			break;
 		default:
@@ -138,7 +192,7 @@ int main() {
 		}
 		}
 
-		while (choice != 4);
+		while (choice != -1);
 
 
 		return 0;
