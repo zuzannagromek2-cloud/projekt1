@@ -351,7 +351,7 @@ int main() {
 	
 
 	    case -1:
-			cout << "Exiting epidemic simulator.." << endl;
+			cout << "Exiting epidemic simulator..." << endl;
 			break;
 		default:
 			cout << "Incorrect choice!" << endl;
