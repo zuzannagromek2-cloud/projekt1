@@ -103,7 +103,7 @@ int main() {
 			if (!checkPopulation(susceptible, infected, recovered)) {
 				break;
 			}
-			if ( historyCount < MAX_HISTORY_RECORDS) {
+			if (historyCount < MAX_HISTORY_RECORDS) {
 				population_History[historyCount + 1][0] = susceptible;
 				population_History[historyCount + 1][1] = infected;
 				population_History[historyCount + 1][2] = recovered;
@@ -124,7 +124,7 @@ int main() {
 		case 2:
 			changeParameters(infectionRate, recoveryRate);
 			break;
-		case 3:{
+		case 3: {
 			int choice2;
 			cout << "=== History filter ===" << endl;
 			cout << "1. Days with new infections." << endl;
@@ -133,7 +133,7 @@ int main() {
 			cout << "4. Show all history." << endl;
 			cout << "Your choice:" << endl;
 			cin >> choice2;
-	
+
 			bool found = false;   //sprawdza czy znaleziono pasujacy do filtra dzien
 			cout << "No.\tDay\tS\tI\tR\tNew infections\tRecoveries\tInf. rate\tRec. rate" << endl;
 			if (choice2 == 4) {
@@ -156,7 +156,7 @@ int main() {
 					}
 				}
 				else if (choice2 == 3) {
-					if (dailyNewInfections[i] == 0 && dailyNewRecoveries[i] == 0){
+					if (dailyNewInfections[i] == 0 && dailyNewRecoveries[i] == 0) {
 						show = true;
 					}
 				}
@@ -177,13 +177,96 @@ int main() {
 				}
 			}
 			if (!found) {
-			cout << "No data for the selected filter" << endl;
+				cout << "No data for the selected filter" << endl;
 			} break;
 		}
-					
-
-
-		case -1:
+		case 4: {
+			if (historyCount == 0) {
+				cout << "There is nothing to delete!" << endl;
+				break;
+			}
+			cout << "=== Simulation history ===" << endl;
+			cout << "No.\tDay\tS\tI\tR\tNew infections\tRecoveries\tInf. rate\tRec. rate" << endl;
+			cout << "-\t0\t"
+				<< population_History[0][0] << "\t"
+				<< population_History[0][1] << "\t"
+				<< population_History[0][2] << "\t-\t-\t-\t-" << endl;
+			for (int i = 0; i < historyCount; i++) {
+				cout << i + 1 << "\t"
+					<< historyDay[i] << "\t"
+					<< population_History[historyDay[i]][0] << "\t"
+					<< population_History[historyDay[i]][1] << "\t"
+					<< population_History[historyDay[i]][2] << "\t"
+					<< dailyNewInfections[i] << "\t\t"
+					<< dailyNewRecoveries[i] << "\t\t"
+					<< infectionRateHistory[i] << "\t\t"
+					<< recoveryRateHistory[i] << "\t\t" << endl;
+			}
+			int a;
+			cout << "What record you want to delete?" << endl;
+			cin >> a;
+			if (a<1 || a>historyCount) {
+				cout << "Incorrect record!" << endl;
+				break;
+			}
+			int deleteRec = a - 1;
+			for (int i = deleteRec; i < historyCount - 1; i++){
+			populationBeforeHistory[i][0] = populationBeforeHistory[i + 1][0];
+			populationBeforeHistory[i][1] = populationBeforeHistory[i + 1][1];
+			populationBeforeHistory[i][2] = populationBeforeHistory[i + 1][2];
+			population_History[i + 1][0] = population_History[i + 2][0];
+			population_History[i + 1][1] = population_History[i + 2][1];
+			population_History[i + 1][2] = population_History[i + 2][2];
+			historyDay[i] = historyDay[i + 1];
+			dailyNewInfections[i] = dailyNewInfections[i + 1];
+			dailyNewRecoveries[i] = dailyNewRecoveries[i + 1];
+			infectionRateHistory[i] = infectionRateHistory[i + 1];
+			recoveryRateHistory[i] = recoveryRateHistory[i + 1];
+		} historyCount--;
+			  cout << "Record deleted!" << endl;
+			  break;
+		}
+		case 5:
+			if (historyCount == 0) {
+				cout << "There are no records to modify." << endl;
+				break;
+			}
+			cout << "=== Simulation history ===" << endl;
+			cout << "No.\tDay\tS\tI\tR\tNew infections\tRecoveries\tInf. rate\tRec. rate" << endl;
+			cout << "-\t0\t"
+				<< population_History[0][0] << "\t"
+				<< population_History[0][1] << "\t"
+				<< population_History[0][2] << "\t-\t-\t-\t-" << endl;
+			for (int i = 0; i < historyCount; i++) {
+				cout << i + 1 << "\t"
+					<< historyDay[i] << "\t"
+					<< population_History[historyDay[i]][0] << "\t"
+					<< population_History[historyDay[i]][1] << "\t"
+					<< population_History[historyDay[i]][2] << "\t"
+					<< dailyNewInfections[i] << "\t\t"
+					<< dailyNewRecoveries[i] << "\t\t"
+					<< infectionRateHistory[i] << "\t\t"
+					<< recoveryRateHistory[i] << "\t\t" << endl;
+			} cout << endl;
+			int b;
+			cout << "Which record you want to modify?" << endl;
+			cin >> b;
+			if (b<1 || b>historyCount) {
+				cout << "Incorrect record number." << endl;
+				break;
+			}
+			double c;
+			double d;
+			if (b >= 1 && b <= historyCount) {
+				cout << "Provide new values for infection rate and recovery rate in the interval [0,1]" << endl;
+				cin >> c >> d;
+			}
+			if (c < 0 || d < 0 || c>1 || d>1) {
+				cout << "Incorrect values!" << endl;
+				break;
+			}
+			
+	    case -1:
 			cout << "Exiting epidemic simulator.." << endl;
 			break;
 		default:
