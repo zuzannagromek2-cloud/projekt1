@@ -3,6 +3,8 @@
 
 #include <iostream>
 #include <cmath>
+#include <cstdlib>
+#include <ctime>
 using namespace std;
 //wyswietla populacje w pierwszym dniu
 const int GROUPS = 3;
@@ -51,6 +53,7 @@ bool changeParameters(double& infectionRate, double& recoveryRate) {
 	
 
 int main() {
+	srand(static_cast<unsigned int>(time(0)));
 	int susceptible = 80;
 	int infected = 10;
 	int recovered = 10;
@@ -210,23 +213,23 @@ int main() {
 				break;
 			}
 			int deleteRec = a - 1;
-			for (int i = deleteRec; i < historyCount - 1; i++){
-			populationBeforeHistory[i][0] = populationBeforeHistory[i + 1][0];
-			populationBeforeHistory[i][1] = populationBeforeHistory[i + 1][1];
-			populationBeforeHistory[i][2] = populationBeforeHistory[i + 1][2];
-			population_History[i + 1][0] = population_History[i + 2][0];
-			population_History[i + 1][1] = population_History[i + 2][1];
-			population_History[i + 1][2] = population_History[i + 2][2];
-			historyDay[i] = historyDay[i + 1];
-			dailyNewInfections[i] = dailyNewInfections[i + 1];
-			dailyNewRecoveries[i] = dailyNewRecoveries[i + 1];
-			infectionRateHistory[i] = infectionRateHistory[i + 1];
-			recoveryRateHistory[i] = recoveryRateHistory[i + 1];
-		} historyCount--;
-			  cout << "Record deleted!" << endl;
-			  break;
+			for (int i = deleteRec; i < historyCount - 1; i++) {
+				populationBeforeHistory[i][0] = populationBeforeHistory[i + 1][0];
+				populationBeforeHistory[i][1] = populationBeforeHistory[i + 1][1];
+				populationBeforeHistory[i][2] = populationBeforeHistory[i + 1][2];
+				population_History[i + 1][0] = population_History[i + 2][0];
+				population_History[i + 1][1] = population_History[i + 2][1];
+				population_History[i + 1][2] = population_History[i + 2][2];
+				historyDay[i] = historyDay[i + 1];
+				dailyNewInfections[i] = dailyNewInfections[i + 1];
+				dailyNewRecoveries[i] = dailyNewRecoveries[i + 1];
+				infectionRateHistory[i] = infectionRateHistory[i + 1];
+				recoveryRateHistory[i] = recoveryRateHistory[i + 1];
+			} historyCount--;
+			cout << "Record deleted!" << endl;
+			break;
 		}
-		case 5:
+		case 5: {
 			if (historyCount == 0) {
 				cout << "There are no records to modify." << endl;
 				break;
@@ -240,9 +243,9 @@ int main() {
 			for (int i = 0; i < historyCount; i++) {
 				cout << i + 1 << "\t"
 					<< historyDay[i] << "\t"
-					<< population_History[historyDay[i]][0] << "\t"
-					<< population_History[historyDay[i]][1] << "\t"
-					<< population_History[historyDay[i]][2] << "\t"
+					<< population_History[i + 1][0] << "\t"
+					<< population_History[i + 1][1] << "\t"
+					<< population_History[i + 1][2] << "\t"
 					<< dailyNewInfections[i] << "\t\t"
 					<< dailyNewRecoveries[i] << "\t\t"
 					<< infectionRateHistory[i] << "\t\t"
@@ -265,7 +268,88 @@ int main() {
 				cout << "Incorrect values!" << endl;
 				break;
 			}
-			
+			int mod = b - 1;
+			int susceptible_2 = populationBeforeHistory[mod][0];
+			int infected_2 = populationBeforeHistory[mod][1];
+			int recovered_2 = populationBeforeHistory[mod][2];
+			int day_2 = historyDay[mod] - 1;
+			int total_2 = total;
+			int newInfections;
+			int newRecoveries;
+			simulateDay(day_2, susceptible_2, infected_2, recovered_2, total_2, c, d, newInfections, newRecoveries);
+			population_History[mod + 1][0] = susceptible_2;//zmiana danych
+			population_History[mod + 1][1] = infected_2;
+			population_History[mod + 1][2] = recovered_2;
+			dailyNewInfections[mod] = newInfections;
+			dailyNewRecoveries[mod] = newRecoveries;
+			infectionRateHistory[mod] = c;
+			recoveryRateHistory[mod] = d;
+			cout << "Record modified!" << endl;
+		}
+		case 6:{
+			int e;
+			cout << "How many random days you want to simulate?" << endl;
+			cin >> e;
+			if (e <= 0) {
+				cout << "Incorrect number of days!" << endl;
+				break;
+			}
+			int freeSlots = MAX_HISTORY_RECORDS - historyCount;
+			if (freeSlots == 0) {
+				cout << "There is no free space." << endl;
+				break;
+			}
+			char option;
+			if (e > freeSlots) {
+				cout << "There is not enough space in history." << endl;
+				cout << "Generete only the available number of days? (y/n)" << endl;
+				cin >> option;
+				if (option == 'n' || option == 'N') {
+					cout << "Symulation cancelled" << endl;
+					break;
+				}
+				else if (option == 'y' || option == 'Y') {
+					e = freeSlots;
+				}
+				else {
+					cout << "Incorrect option!" << endl;
+					break;
+				}
+			}
+			double oldInfectionRate = infectionRate;
+			double oldRecoveryRate = recoveryRate;
+			for (int i = 0; i < e; i++) {
+				int infectionRandomPercent = rand() % 101;   //generowanie
+				int recoveryRandomPercent = rand() % 101;
+				infectionRate = static_cast<double>(infectionRandomPercent) / 100.0;
+				recoveryRate = static_cast<double>(recoveryRandomPercent) / 100.0;
+				int newInfections;
+				int newRecoveries;
+				populationBeforeHistory[historyCount][0];
+				populationBeforeHistory[historyCount][1];
+				populationBeforeHistory[historyCount][2];
+				simulateDay(day, susceptible, infected, recovered, total, infectionRate, recoveryRate, newInfections, newRecoveries);
+				if (!checkPopulation(susceptible, infected, recovered)) {
+					break;
+				}
+				population_History[historyCount + 1][0] = susceptible;
+				population_History[historyCount + 1][1] = infected;
+				population_History[historyCount + 1][2] = recovered;
+				historyDay[historyCount] = day;
+				dailyNewInfections[historyCount] = newInfections;
+				dailyNewRecoveries[historyCount] = newRecoveries;
+				infectionRateHistory[historyCount] = infectionRate;
+				recoveryRateHistory[historyCount] = recoveryRate;
+				historyCount++;
+			} cout << "Simulatyng random day.." << endl;
+			cout << endl;
+			infectionRate = oldInfectionRate;
+			recoveryRate = oldRecoveryRate;
+			cout << "Random simulation ended!" << endl;
+			break;
+		}
+	
+
 	    case -1:
 			cout << "Exiting epidemic simulator.." << endl;
 			break;
