@@ -3,12 +3,66 @@
 
 #include <iostream>
 #include <cmath>
+#include <string>
 #include <cstdlib>
 #include <ctime>
 using namespace std;
 //wyswietla populacje w pierwszym dniu
 const int GROUPS = 3;
 const int MAX_HISTORY_RECORDS = 100;
+bool toInt(const string& text, int& result) {
+	try {
+		size_t pos;
+		int number = stoi(text, &pos);
+		if (pos != text.length()) {
+			return false;
+		}
+		result = number;
+		return true;
+	}
+	catch (...) {
+		return false;
+	}
+}
+bool toDouble(const string& text, double& result) {
+	try {
+		size_t pos;
+		double number = stod(text, &pos);
+		if (pos != text.length()) {
+			return false;
+		}
+		if (!isfinite(number)) {
+			return false;
+		}
+		result = number;
+		return true;
+	}
+	catch (...) {
+		return false;
+	}
+}
+int readInt(const string& prompt) {
+	string text;
+	int result;
+	while (true) {
+		cout << prompt << endl;
+		getline(cin, text);
+		if (toInt(text, result)) {
+			return result;
+		} cout << "It is not a valid number. Try again." << endl;
+	}
+}
+double readDouble(const string& prompt) {
+	string text;
+	double result;
+	while (true) {
+		cout << prompt << endl;
+		getline(cin, text);
+		if (toDouble(text, result)) {
+			return result;
+		} cout << "It is not a valid number. Try again>" << endl;
+	}
+}
 void showPopulation(int day, int susceptible, int infected, int recovered, int total) {
 	cout << "Day: " << day << endl;
 	cout << "Susceptible: " << susceptible << endl;
@@ -40,9 +94,9 @@ bool checkPopulation(int susceptible, int infected, int recovered) {
 	}
 }
 //zamiana danych przez uzytkownika
-bool changeParameters(double& infectionRate, double& recoveryRate) {
-	cout << "Change parameters - infectionRate and recoveryRate in the interval [0,1]; " << endl;
-	cin >> infectionRate >> recoveryRate;
+bool changeParameters(double& infectionRate, double& recoveryRate){
+	infectionRate = readDouble("Change parameters - infectionRate in the interval [0,1]; ");
+	recoveryRate = readDouble("Change parameters - recoveryRate in the interval [0,1]; ");
 	if (infectionRate > 1 || recoveryRate > 1 || infectionRate < 0 || recoveryRate < 0) {
 		cout << "Your parameters are incorrect!" << endl;
 		return false;
@@ -50,8 +104,6 @@ bool changeParameters(double& infectionRate, double& recoveryRate) {
 	cout << "Parameters changed" << endl;
 	return true;
 }
-	
-
 int main() {
 	srand(static_cast<unsigned int>(time(0)));
 	int susceptible = 80;
@@ -86,8 +138,7 @@ int main() {
 		cout << "5. Modify a history record." << endl;
 		cout << "6. Randomly simulate days." << endl;
 		cout << "-1. Exit. " << endl;
-		cout << "Your choice: " << endl;
-		cin >> choice;
+		choice = readInt("Your choice: ");
 		cout << endl;
 
 
@@ -134,8 +185,11 @@ int main() {
 			cout << "2. Days with recoveries." << endl;
 			cout << "3. Days withoun any changes." << endl;
 			cout << "4. Show all history." << endl;
-			cout << "Your choice:" << endl;
-			cin >> choice2;
+			choice2 = readInt("Your choice:");
+			if (choice2 < 1 || choice2>4) {
+				cout << "Incorrect choice!" << endl;
+				break;
+			}
 
 			bool found = false;   //sprawdza czy znaleziono pasujacy do filtra dzien
 			cout << "No.\tDay\tS\tI\tR\tNew infections\tRecoveries\tInf. rate\tRec. rate" << endl;
@@ -206,8 +260,7 @@ int main() {
 					<< recoveryRateHistory[i] << "\t\t" << endl;
 			}
 			int a;
-			cout << "What record you want to delete?" << endl;
-			cin >> a;
+			a = readInt("What record you want to delete?");
 			if (a<1 || a>historyCount) {
 				cout << "Incorrect record!" << endl;
 				break;
@@ -252,8 +305,7 @@ int main() {
 					<< recoveryRateHistory[i] << "\t\t" << endl;
 			} cout << endl;
 			int b;
-			cout << "Which record you want to modify?" << endl;
-			cin >> b;
+			b = readInt("Which record you want to modify?");
 			if (b<1 || b>historyCount) {
 				cout << "Incorrect record number." << endl;
 				break;
@@ -262,7 +314,8 @@ int main() {
 			double d;
 			if (b >= 1 && b <= historyCount) {
 				cout << "Provide new values for infection rate and recovery rate in the interval [0,1]" << endl;
-				cin >> c >> d;
+				c = readDouble("Provide new values for infection rate in the interval [0,1]");
+				d = readDouble("Provide new values for recovery rate in the interval [0,1]");
 			}
 			if (c < 0 || d < 0 || c>1 || d>1) {
 				cout << "Incorrect values!" << endl;
@@ -285,11 +338,11 @@ int main() {
 			infectionRateHistory[mod] = c;
 			recoveryRateHistory[mod] = d;
 			cout << "Record modified!" << endl;
+			break;
 		}
 		case 6:{
 			int e;
-			cout << "How many random days you want to simulate?" << endl;
-			cin >> e;
+			e = readInt("How many random days you want to simulate?");
 			if (e <= 0) {
 				cout << "Incorrect number of days!" << endl;
 				break;
@@ -319,15 +372,16 @@ int main() {
 			double oldInfectionRate = infectionRate;
 			double oldRecoveryRate = recoveryRate;
 			for (int i = 0; i < e; i++) {
+				cout << "Simulatyng random day.."<<i+1 << endl;
 				int infectionRandomPercent = rand() % 101;   //generowanie
 				int recoveryRandomPercent = rand() % 101;
 				infectionRate = static_cast<double>(infectionRandomPercent) / 100.0;
 				recoveryRate = static_cast<double>(recoveryRandomPercent) / 100.0;
 				int newInfections;
 				int newRecoveries;
-				populationBeforeHistory[historyCount][0];
-				populationBeforeHistory[historyCount][1];
-				populationBeforeHistory[historyCount][2];
+				populationBeforeHistory[historyCount][0] = susceptible;
+				populationBeforeHistory[historyCount][1] = infected;
+				populationBeforeHistory[historyCount][2] = recovered;
 				simulateDay(day, susceptible, infected, recovered, total, infectionRate, recoveryRate, newInfections, newRecoveries);
 				if (!checkPopulation(susceptible, infected, recovered)) {
 					break;
@@ -341,19 +395,17 @@ int main() {
 				infectionRateHistory[historyCount] = infectionRate;
 				recoveryRateHistory[historyCount] = recoveryRate;
 				historyCount++;
-			} cout << "Simulatyng random day.." << endl;
+			} 
 			cout << endl;
 			infectionRate = oldInfectionRate;
 			recoveryRate = oldRecoveryRate;
 			cout << "Random simulation ended!" << endl;
 			break;
 		}
-	
-
-	    case -1:
+	  case -1:
 			cout << "Exiting epidemic simulator..." << endl;
 			break;
-		default:
+	default:
 			cout << "Incorrect choice!" << endl;
 			break;
 		}
